@@ -46,3 +46,13 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated Prisma Client
+**/src/generated/prisma/
+
+
+# Generated AI tool skill configurations
+**/.agents/
+**/.claude/
+**/.cursor/
+**/.devin/
