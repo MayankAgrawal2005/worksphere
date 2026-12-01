@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import DashboardShell from "@/components/layout/dashboard-shell";
-
+import DashboardGuard from "@/components/layout/dashboard-guard";
 const statistics = [
   {
     title: "Total Members",
@@ -33,7 +33,9 @@ const statistics = [
 ];
 
 export default function OwnerDashboard() {
-  return (
+
+return (
+  <DashboardGuard requiredRole="ORG_OWNER">
     <DashboardShell
       title="Owner Dashboard"
       role="Organization Owner"
@@ -135,6 +137,7 @@ export default function OwnerDashboard() {
         </section>
 
       </div>
-    </DashboardShell>
+     </DashboardShell>
+  </DashboardGuard>
   );
 }

@@ -2,56 +2,101 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
-
+import { registerOwner } from "@/features/auth/auth.service";
 export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
+ const router = useRouter();
 
-    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
-      setError("Please fill in all required fields.");
-      return;
-    }
+  
+async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  setError("");
+  setSuccess("");
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
-    if (!acceptedTerms) {
-      setError("Please accept the terms and conditions.");
-      return;
-    }
-
-    setError("Registration service is not connected yet.");
+  // Step 1: Validate required fields
+  if ( !name.trim() ||!email.trim() ||!organizationName.trim() ||!password ||!confirmPassword) {
+    setError("Please fill in all required fields.");
+    return;
   }
+
+  // Step 2: Validate email
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
+
+  // Step 3: Validate password length
+  if (password.length < 8) {
+    setError("Password must contain at least 8 characters.");
+    return;
+  }
+
+  // Step 4: Check password confirmation
+  if (password !== confirmPassword) {
+    setError("Passwords do not match.");
+    return;
+  }
+
+  // Step 5: Check terms acceptance
+  if (!acceptedTerms) {
+    setError("Please accept the terms and conditions.");
+    return;
+  }
+
+  // Step 6: Send registration request
+  setIsLoading(true);
+
+  try {
+    const result = await registerOwner({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      organizationName: organizationName.trim(),
+    });
+
+    console.log("Registration successful:", result);
+
+setSuccess("Registration successful! Redirecting to login...");
+
+setTimeout(() => {
+  router.push("/login");
+}, 2000);
+
+  } catch (error) {
+    setSuccess("")
+    if (error instanceof Error) {
+      setError(error.message);
+    } else {
+      setError("Something went wrong. Please try again.");
+    }
+  } finally {
+    setIsLoading(false);
+  }
+}
+
+
 
   const inputClass =
     "w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
   const labelClass =
     "mb-1.5 block text-sm font-semibold text-slate-700";
+
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-5">
@@ -102,6 +147,8 @@ export default function SignupPage() {
                 />
               </div>
 
+
+
               <div>
                 <label htmlFor="email" className={labelClass}>
                   Email Address
@@ -119,7 +166,31 @@ export default function SignupPage() {
                   className={inputClass}
                 />
               </div>
+
+
+              
             </div>
+
+
+            {/* Organization Name */}
+<div>
+  <label htmlFor="organizationName" className={labelClass}>
+    Organization Name
+  </label>
+
+  <input
+    id="organizationName"
+    type="text"
+    value={organizationName}
+    onChange={(e) => {
+      setOrganizationName(e.target.value);
+      setError("");
+    }}
+    placeholder="Enter your organization name"
+    autoComplete="organization"
+    className={inputClass}
+  />
+</div>
 
             {/* Password and Confirm Password */}
             <div className="grid gap-4 sm:grid-cols-2">
@@ -211,13 +282,22 @@ export default function SignupPage() {
               </p>
             )}
 
+            {success && (
+            <p
+           role="status"
+              className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+            {success}
+           </p>
+              )}
+
             {/* Submit */}
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white shadow-md transition hover:bg-blue-700"
-            >
-              Create Account
-            </button>
+         <button
+  type="submit"
+  disabled={isLoading}
+  className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white shadow-md transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+>
+  {isLoading ? "Creating Account..." : "Create Account"}
+</button>
 
           </form>
 

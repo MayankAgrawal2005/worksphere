@@ -147,5 +147,51 @@ return {
   })),
 };
 
+
 };
  
+export const getCurrentUser = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      platformRole: true,
+      status: true,
+      memberships: {
+        where: {
+          status: "ACTIVE",
+        },
+        include: {
+          organization: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!user || user.status !== "ACTIVE") {
+    throw new Error("User not found or inactive");
+  }
+
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      platformRole: user.platformRole,
+    },
+    memberships: user.memberships.map((membership) => ({
+      organizationId: membership.organization.id,
+      organizationName: membership.organization.name,
+      role: membership.role,
+    })),
+  };
+};
