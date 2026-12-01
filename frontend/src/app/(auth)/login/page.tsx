@@ -3,7 +3,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { loginUser } from "@/features/auth/auth.service";
+
+
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -11,24 +15,78 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
-      return;
-    }
+  const router = useRouter();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
 
-    // Backend authentication will be connected later.
-    setError("Login service is not connected yet.");
+async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  setError("");
+  setSuccess("");
+
+  // Step 1: Validate required fields
+  if (!email.trim() || !password) {
+    setError("Please enter your email and password.");
+    return;
   }
+
+  // Step 2: Validate email
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
+
+  // Step 3: Start loading
+  setIsLoading(true);
+
+  try {
+    // Step 4: Send login request to backend
+    const result = await loginUser({
+      email: email.trim(),
+      password,
+    });
+
+    // Step 5: Check backend response
+    console.log("Login successful:", result);
+
+     setSuccess("Login successful! Redirecting to your dashboard...");
+     const { user, memberships } = result.data;
+
+    if (user.platformRole === "PLATFORM_ADMIN") {
+     router.push("/admin/dashboard");
+    return;
+   }
+
+   // Organization owner dashboard
+const ownerMembership = memberships.find(
+  (membership: { role: string }) => membership.role === "ORG_OWNER"
+);
+
+if (ownerMembership) {
+  router.push("/owner/dashboard");
+  return;
+}
+
+setError("Your account does not have an owner or admin role.");
+setSuccess("");
+
+
+  } catch (error) {
+    // Step 6: Handle login errors
+    if (error instanceof Error) {
+      setError(error.message);
+    } else {
+      setError("Something went wrong. Please try again.");
+    }
+  } finally {
+    // Step 7: Stop loading
+    setIsLoading(false);
+  }
+}
+
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
@@ -159,12 +217,21 @@ export default function LoginPage() {
               </p>
             )}
 
+              {success && (
+              <p
+              role="status"
+              className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+               {success}
+               </p>
+              )}
+
             {/* Login Button */}
             <button
               type="submit"
-              className="w-full rounded-xl bg-blue-600 py-3.5 font-semibold text-white shadow-md shadow-blue-100 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              disabled={isLoading}
+              className="w-full rounded-xl bg-blue-600 py-3.5 font-semibold text-white shadow-md shadow-blue-100 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Login
+              {isLoading ? "Logging in..." : "Login"}
             </button>
 
           </form>

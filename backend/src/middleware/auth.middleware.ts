@@ -4,21 +4,13 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 
 
-export const authenticate = (  req: Request,  res: Response,  next: NextFunction
+export const authenticate = (
+  req: Request,
+  res: Response,
+  next: NextFunction
 ) => {
   try {
-    // 1. Get token from Authorization header
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message: "Access token is required",
-      });
-    }
-
-    // 2. Extract token from header
-    const token = authHeader.split(" ")[1];
+    const token = req.cookies?.accessToken;
 
     if (!token) {
       return res.status(401).json({
@@ -27,10 +19,8 @@ export const authenticate = (  req: Request,  res: Response,  next: NextFunction
       });
     }
 
-    // 3. Verify JWT token
     const decoded = jwt.verify(token, env.JWT_SECRET);
 
-    // 4. Validate decoded token payload
     if (
       typeof decoded === "string" ||
       typeof decoded.userId !== "string" ||
@@ -42,15 +32,12 @@ export const authenticate = (  req: Request,  res: Response,  next: NextFunction
       });
     }
 
-    // 5. Store authenticated user information in request
     req.user = {
       userId: decoded.userId,
       email: decoded.email,
     };
 
-    // 6. Move to the next middleware or controller
     next();
-
   } catch (error) {
     return res.status(401).json({
       success: false,
@@ -58,3 +45,5 @@ export const authenticate = (  req: Request,  res: Response,  next: NextFunction
     });
   }
 };
+
+

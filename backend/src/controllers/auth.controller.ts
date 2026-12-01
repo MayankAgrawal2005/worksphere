@@ -3,9 +3,9 @@ import type { Request, Response } from "express";
 import { ZodError } from "zod";
 
 import { registerSchema } from "../validations/auth.validation.js";
-import { registerUser } from "../services/auth.service.js";
+import { registerUser,loginUser,getCurrentUser } from "../services/auth.service.js";
 import { loginSchema } from "../validations/auth.validation.js";
-import { loginUser } from "../services/auth.service.js";
+
 
 
 export const register = async (req: Request, res: Response) => {
@@ -54,14 +54,25 @@ export const login = async (req: Request, res: Response) => {
     // validate incoming request data
     const validatedData = loginSchema.parse(req.body);
 
+
     //  call login service
     const result = await loginUser(validatedData);
+
+    const { accessToken, ...loginData } = result;
+
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 15 * 60 * 1000,
+      path: "/",
+    });
 
   //  send   successful response
     return res.status(200).json({
       success: true,    
       message: "Login successful",
-      data: result,
+      data: loginData,
     });
 
   } catch (error) {
@@ -95,3 +106,64 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
+
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+    res.clearCookie("accessToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong",
+    });
+  }
+};
+
+
+export const getMe = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const result = await getCurrentUser(req.user.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "User session verified",
+      data: result,
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "User not found or inactive"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    console.error("Get current user error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong",
+    });
+  }
+};
