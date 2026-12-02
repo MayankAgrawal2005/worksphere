@@ -1,14 +1,8 @@
 
-import {
-  Building2,
-  Users,
-  FolderKanban,
-  ListTodo,
-  Inbox,
-} from "lucide-react";
-
+import {Building2,Users,FolderKanban,ListTodo,Inbox,} from "lucide-react";
 import DashboardShell from "@/components/layout/dashboard-shell";
 import DashboardGuard from "@/components/layout/dashboard-guard";
+import InviteMemberForm from "@/features/invitations/components/invite-member-form";
 const statistics = [
   {
     title: "Total Members",
@@ -81,6 +75,11 @@ return (
           })}
 
         </section>
+
+        {/* Invite Organization Members */}
+<section>
+  <InviteMemberForm />
+</section>
 
         {/* Organization Overview */}
         <section className="grid gap-6 xl:grid-cols-3">

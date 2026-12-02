@@ -1,18 +1,8 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Building2,
-  Users,
-  FolderKanban,
-  CheckSquare,
-  Settings,
-  ShieldCheck,
-  BriefcaseBusiness,
-} from "lucide-react";
+import { LayoutDashboard, Building2, Users, FolderKanban, CheckSquare, Settings, ShieldCheck, BriefcaseBusiness,} from "lucide-react";
 
 const navigation = [
   {
