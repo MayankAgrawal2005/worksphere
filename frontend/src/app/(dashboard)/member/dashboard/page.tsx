@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import DashboardShell from "@/components/layout/dashboard-shell";
-
+import DashboardGuard from "@/components/layout/dashboard-guard";
 const statistics = [
   {
     title: "Assigned Projects",
@@ -34,6 +34,7 @@ const statistics = [
 
 export default function MemberDashboard() {
   return (
+     <DashboardGuard requiredRole="MEMBER">
     <DashboardShell
       title="Member Dashboard"
       role="Organization Member"
@@ -137,5 +138,6 @@ export default function MemberDashboard() {
 
       </div>
     </DashboardShell>
+    </DashboardGuard>
   );
 }

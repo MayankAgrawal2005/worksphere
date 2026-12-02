@@ -353,7 +353,7 @@ export default function HomePage() {
           </div>
 
           <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} WorkSphere. All rights reserved.
+           © 2026 WorkSphere. All rights reserved.
           </p>
         </div>
       </footer>

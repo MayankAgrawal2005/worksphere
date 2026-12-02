@@ -129,7 +129,7 @@ const accessToken = jwt.sign(
   },
   env.JWT_SECRET,
   {
-    expiresIn: "15m",
+    expiresIn: "45m",
   }
 );
 return {
@@ -195,3 +195,7 @@ export const getCurrentUser = async (userId: string) => {
     })),
   };
 };
+
+
+
+

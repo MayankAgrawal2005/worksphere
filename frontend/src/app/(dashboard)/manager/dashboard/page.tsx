@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import DashboardShell from "@/components/layout/dashboard-shell";
-
+import DashboardGuard from "@/components/layout/dashboard-guard";
 const statistics = [
   {
     title: "Total Projects",
@@ -34,6 +34,7 @@ const statistics = [
 
 export default function ManagerDashboard() {
   return (
+    <DashboardGuard requiredRole="PROJECT_MANAGER">
     <DashboardShell
       title="Project Manager Dashboard"
       role="Project Manager"
@@ -137,5 +138,6 @@ export default function ManagerDashboard() {
 
       </div>
     </DashboardShell>
+    </DashboardGuard>
   );
 }
