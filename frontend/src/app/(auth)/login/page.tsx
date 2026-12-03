@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { loginUser, getCurrentUser } from "@/features/auth/auth.service";
 import { acceptInvitation } from "@/features/invitations/invitation.service";
+import { useAutoClearMessage } from "@/lib/use-auto-clear-message";
 
 interface MembershipItem {
   organizationId?: string;
@@ -39,6 +40,25 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const invitationToken = searchParams.get("invitationToken");
+
+  const clearError = useCallback(() => setError(""), []);
+  const clearSuccess = useCallback(() => setSuccess(""), []);
+  useAutoClearMessage(error, clearError, 2000);
+  useAutoClearMessage(success, clearSuccess, 2000);
+
+  useEffect(() => {
+    const handlePageShow = () => {
+      setError("");
+      setSuccess("");
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+      setError("");
+      setSuccess("");
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

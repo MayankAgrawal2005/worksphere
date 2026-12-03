@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Search, Trash2 } from "lucide-react";
 import { useSession } from "@/features/auth/session-context";
+import { useAutoClearMessage } from "@/lib/use-auto-clear-message";
 import {
   getOrganizationMembers,
   updateMemberRole,
@@ -19,7 +20,7 @@ interface MembersManagementPanelProps {
 export default function MembersManagementPanel({
   onMembersChanged,
 }: MembersManagementPanelProps) {
-  const { activeOrganizationId } = useSession();
+  const { activeOrganizationId, user } = useSession();
 
   const [members, setMembers] = useState<OrganizationMemberItem[]>([]);
   const [search, setSearch] = useState("");
@@ -28,6 +29,13 @@ export default function MembersManagementPanel({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const clearError = useCallback(() => setError(""), []);
+  const clearMessage = useCallback(() => setMessage(""), []);
+  useAutoClearMessage(error, clearError, 2000);
+  useAutoClearMessage(message, clearMessage, 2000);
+
+  const visibleMembers = members.filter((member) => member.userId !== user?.id);
 
   const fetchMembers = useCallback(async () => {
     if (!activeOrganizationId) return [];
@@ -199,9 +207,9 @@ export default function MembersManagementPanel({
           <p className="py-6 text-center text-sm text-slate-500">
             Loading members...
           </p>
-        ) : members.length === 0 ? (
+        ) : visibleMembers.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">
-            No matching members found.
+            No other organization members found.
           </p>
         ) : (
           <table className="w-full border-collapse text-left text-sm">
@@ -215,7 +223,7 @@ export default function MembersManagementPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {members.map((member) => {
+              {visibleMembers.map((member) => {
                 const isBusy = busyId === member.id;
                 return (
                   <tr key={member.id}>

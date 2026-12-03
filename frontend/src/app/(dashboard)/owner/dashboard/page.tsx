@@ -1,12 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Users, Mail, Layers } from "lucide-react";
+import Link from "next/link";
+import {
+  Building2,
+  Users,
+  Mail,
+  Layers,
+  ArrowRight,
+  UserPlus,
+} from "lucide-react";
 import DashboardShell from "@/components/layout/dashboard-shell";
 import DashboardGuard from "@/components/layout/dashboard-guard";
-import InviteMemberForm from "@/features/invitations/components/invite-member-form";
-import MembersManagementPanel from "@/features/members/components/members-management-panel";
-import TeamsManagementPanel from "@/features/teams/components/teams-management-panel";
 import { useSession } from "@/features/auth/session-context";
 import {
   getOrganizationOverview,
@@ -40,14 +45,6 @@ function OwnerDashboardContent() {
     };
   }, [activeOrganizationId, loadOverview]);
 
-  const refreshOverview = () => {
-    loadOverview()
-      .then((data) => {
-        if (data) setOverview(data);
-      })
-      .catch(() => undefined);
-  };
-
   const statistics = [
     {
       title: "Total Members",
@@ -75,12 +72,40 @@ function OwnerDashboardContent() {
     },
   ];
 
+  const quickActions = [
+    {
+      title: "Manage Members",
+      description:
+        "View organization members, update roles, suspend access, or remove inactive accounts.",
+      href: "/owner/members",
+      icon: Users,
+      color: "bg-blue-50 text-blue-600",
+    },
+    {
+      title: "Manage Teams",
+      description:
+        "Create functional teams and assign active organization members to collaborate together.",
+      href: "/owner/teams",
+      icon: Layers,
+      color: "bg-purple-50 text-purple-600",
+    },
+    {
+      title: "Invitations",
+      description:
+        "Invite project managers, members, or auditors and track or revoke pending invites.",
+      href: "/owner/invitations",
+      icon: UserPlus,
+      color: "bg-orange-50 text-orange-600",
+    },
+  ];
+
   return (
     <div className="space-y-8">
       <section>
         <h2 className="text-2xl font-bold text-slate-900">Welcome, Owner!</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Manage your organization&apos;s members, roles, teams, and invitations.
+          Overview of your organization&apos;s workspace, members, teams, and
+          invitations.
         </p>
       </section>
 
@@ -108,14 +133,40 @@ function OwnerDashboardContent() {
         })}
       </section>
 
-      <MembersManagementPanel onMembersChanged={refreshOverview} />
+      <section className="grid gap-5 md:grid-cols-3">
+        {quickActions.map((action) => {
+          const Icon = action.icon;
 
-      <TeamsManagementPanel
-        onTeamsChanged={refreshOverview}
-        canDeleteTeams={true}
-      />
+          return (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+            >
+              <div>
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-lg ${action.color}`}
+                >
+                  <Icon size={22} />
+                </div>
 
-      <InviteMemberForm />
+                <h3 className="mt-4 text-base font-bold text-slate-900 group-hover:text-blue-600">
+                  {action.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  {action.description}
+                </p>
+              </div>
+
+              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600">
+                Open {action.title}
+                <ArrowRight size={15} />
+              </div>
+            </Link>
+          );
+        })}
+      </section>
     </div>
   );
 }

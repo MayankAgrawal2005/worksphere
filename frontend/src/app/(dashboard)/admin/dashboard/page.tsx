@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAutoClearMessage } from "@/lib/use-auto-clear-message";
 import {
   Building2,
   Users,
@@ -32,6 +33,9 @@ function AdminDashboardContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [updatingOrgId, setUpdatingOrgId] = useState<string | null>(null);
   const [error, setError] = useState("");
+
+  const clearError = useCallback(() => setError(""), []);
+  useAutoClearMessage(error, clearError, 2000);
 
   const fetchAdminData = useCallback(async () => {
     const [statsRes, orgsRes] = await Promise.all([

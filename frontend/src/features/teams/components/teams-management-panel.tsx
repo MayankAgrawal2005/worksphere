@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Plus, Trash2, UserPlus, UserMinus, Users } from "lucide-react";
 import { useSession } from "@/features/auth/session-context";
+import { useAutoClearMessage } from "@/lib/use-auto-clear-message";
 import {
   getOrganizationMembers,
   type OrganizationMemberItem,
@@ -40,6 +41,11 @@ export default function TeamsManagementPanel({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const clearError = useCallback(() => setError(""), []);
+  const clearMessage = useCallback(() => setMessage(""), []);
+  useAutoClearMessage(error, clearError, 2000);
+  useAutoClearMessage(message, clearMessage, 2000);
 
   const fetchData = useCallback(async () => {
     if (!activeOrganizationId) {
