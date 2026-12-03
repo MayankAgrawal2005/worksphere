@@ -1,142 +1,131 @@
+"use client";
 
-import {Building2,Users,FolderKanban,ListTodo,Inbox,} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Building2, Users, Mail, Layers } from "lucide-react";
 import DashboardShell from "@/components/layout/dashboard-shell";
 import DashboardGuard from "@/components/layout/dashboard-guard";
 import InviteMemberForm from "@/features/invitations/components/invite-member-form";
-const statistics = [
-  {
-    title: "Total Members",
-    icon: Users,
-    color: "bg-blue-50 text-blue-600",
-  },
-  {
-    title: "Total Projects",
-    icon: FolderKanban,
-    color: "bg-purple-50 text-purple-600",
-  },
-  {
-    title: "Total Tasks",
-    icon: ListTodo,
-    color: "bg-orange-50 text-orange-600",
-  },
-  {
-    title: "Organization",
-    icon: Building2,
-    color: "bg-green-50 text-green-600",
-  },
-];
+import MembersManagementPanel from "@/features/members/components/members-management-panel";
+import TeamsManagementPanel from "@/features/teams/components/teams-management-panel";
+import { useSession } from "@/features/auth/session-context";
+import {
+  getOrganizationOverview,
+  type OrganizationOverview,
+} from "@/features/members/member.service";
+
+function OwnerDashboardContent() {
+  const { activeOrganizationId } = useSession();
+  const [overview, setOverview] = useState<OrganizationOverview | null>(null);
+
+  const loadOverview = useCallback(async () => {
+    if (!activeOrganizationId) return null;
+    const res = await getOrganizationOverview(activeOrganizationId);
+    return res.data as OrganizationOverview;
+  }, [activeOrganizationId]);
+
+  useEffect(() => {
+    if (!activeOrganizationId) return;
+    let active = true;
+
+    loadOverview()
+      .then((data) => {
+        if (active && data) setOverview(data);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch overview:", err);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeOrganizationId, loadOverview]);
+
+  const refreshOverview = () => {
+    loadOverview()
+      .then((data) => {
+        if (data) setOverview(data);
+      })
+      .catch(() => undefined);
+  };
+
+  const statistics = [
+    {
+      title: "Total Members",
+      value: overview ? overview.totalMembers : "—",
+      icon: Users,
+      color: "bg-blue-50 text-blue-600",
+    },
+    {
+      title: "Active Teams",
+      value: overview ? overview.activeTeams : "—",
+      icon: Layers,
+      color: "bg-purple-50 text-purple-600",
+    },
+    {
+      title: "Pending Invitations",
+      value: overview ? overview.pendingInvitations : "—",
+      icon: Mail,
+      color: "bg-orange-50 text-orange-600",
+    },
+    {
+      title: "Organization",
+      value: overview ? overview.organization.name : "—",
+      icon: Building2,
+      color: "bg-green-50 text-green-600",
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <h2 className="text-2xl font-bold text-slate-900">Welcome, Owner!</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Manage your organization&apos;s members, roles, teams, and invitations.
+        </p>
+      </section>
+
+      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {statistics.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <div
+              key={item.title}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-lg ${item.color}`}
+              >
+                <Icon size={22} />
+              </div>
+
+              <p className="mt-4 text-sm text-slate-500">{item.title}</p>
+              <p className="mt-1 truncate text-xl font-bold text-slate-900">
+                {item.value}
+              </p>
+            </div>
+          );
+        })}
+      </section>
+
+      <MembersManagementPanel onMembersChanged={refreshOverview} />
+
+      <TeamsManagementPanel
+        onTeamsChanged={refreshOverview}
+        canDeleteTeams={true}
+      />
+
+      <InviteMemberForm />
+    </div>
+  );
+}
 
 export default function OwnerDashboard() {
-
-return (
-  <DashboardGuard requiredRole="ORG_OWNER">
-    <DashboardShell
-      title="Owner Dashboard"
-      role="Organization Owner"
-    >
-      <div className="space-y-8">
-
-        {/* Welcome Section */}
-        <section>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Welcome, Owner!
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your organization, members and projects.
-          </p>
-        </section>
-
-        {/* Statistics Cards */}
-        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-
-          {statistics.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <div
-                key={item.title}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-lg ${item.color}`}
-                >
-                  <Icon size={22} />
-                </div>
-
-                <p className="mt-5 text-sm text-slate-500">
-                  {item.title}
-                </p>
-
-                {/* Actual values will come from backend */}
-                <div className="mt-2 h-9" />
-              </div>
-            );
-          })}
-
-        </section>
-
-        {/* Invite Organization Members */}
-<section>
-  <InviteMemberForm />
-</section>
-
-        {/* Organization Overview */}
-        <section className="grid gap-6 xl:grid-cols-3">
-
-          <div className="rounded-xl border border-slate-200 bg-white p-6 xl:col-span-2">
-
-            <h3 className="text-lg font-bold text-slate-900">
-              Organization Overview
-            </h3>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Overview of your organization's activity and performance.
-            </p>
-
-            <div className="mt-8 flex min-h-48 flex-col items-center justify-center text-center">
-              <Inbox size={36} className="text-slate-300" />
-
-              <p className="mt-3 text-sm font-medium text-slate-600">
-                No organization data available
-              </p>
-
-              <p className="mt-1 text-xs text-slate-400">
-                Organization information will appear here when available.
-              </p>
-            </div>
-
-          </div>
-
-          {/* Recent Activity */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-
-            <h3 className="text-lg font-bold text-slate-900">
-              Recent Activity
-            </h3>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Latest updates from your organization.
-            </p>
-
-            <div className="flex min-h-48 flex-col items-center justify-center text-center">
-              <Inbox size={36} className="text-slate-300" />
-
-              <p className="mt-3 text-sm font-medium text-slate-600">
-                No recent activity
-              </p>
-
-              <p className="mt-1 text-xs text-slate-400">
-                Activities will appear here when available.
-              </p>
-            </div>
-
-          </div>
-
-        </section>
-
-      </div>
-     </DashboardShell>
-  </DashboardGuard>
+  return (
+    <DashboardGuard requiredRole="ORG_OWNER">
+      <DashboardShell title="Owner Dashboard" role="Organization Owner">
+        <OwnerDashboardContent />
+      </DashboardShell>
+    </DashboardGuard>
   );
 }

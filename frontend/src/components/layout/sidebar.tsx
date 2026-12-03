@@ -56,14 +56,19 @@ const getNavigationByRole = (role?: string) => {
         title: "ORGANIZATION",
         items: [
           {
-            label: "Invite Members",
-            href: "/owner/dashboard#invitations",
+            label: "Members",
+            href: "/owner/dashboard#members",
             icon: Users,
           },
           {
-            label: "Projects",
-            href: "/owner/dashboard#projects",
+            label: "Teams",
+            href: "/owner/dashboard#teams",
             icon: FolderKanban,
+          },
+          {
+            label: "Invitations",
+            href: "/owner/dashboard#invitations",
+            icon: Bell,
           },
         ],
       },
