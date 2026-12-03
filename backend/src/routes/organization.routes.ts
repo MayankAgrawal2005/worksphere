@@ -20,6 +20,19 @@ import {
   removeTeamMemberController,
   updateTeamController,
 } from "../controllers/team.controller.js";
+import {
+  addProjectMemberController,
+  createMilestoneController,
+  createProjectController,
+  deleteMilestoneController,
+  deleteProjectController,
+  getProjectByIdController,
+  listMilestonesController,
+  listProjectsController,
+  removeProjectMemberController,
+  updateMilestoneController,
+  updateProjectController,
+} from "../controllers/project.controller.js";
 
 const router = Router();
 
@@ -120,6 +133,90 @@ router.delete(
   "/:organizationId/teams/:teamId/members/:membershipId",
   authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
   removeTeamMemberController
+);
+
+// Organization projects management
+router.get(
+  "/:organizationId/projects",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  listProjectsController
+);
+
+router.post(
+  "/:organizationId/projects",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  createProjectController
+);
+
+router.get(
+  "/:organizationId/projects/:projectId",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  getProjectByIdController
+);
+
+router.patch(
+  "/:organizationId/projects/:projectId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  updateProjectController
+);
+
+router.delete(
+  "/:organizationId/projects/:projectId",
+  authorizeOrganizationRole(["ORG_OWNER"]),
+  deleteProjectController
+);
+
+// Project members assignment
+router.post(
+  "/:organizationId/projects/:projectId/members",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  addProjectMemberController
+);
+
+router.delete(
+  "/:organizationId/projects/:projectId/members/:membershipId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  removeProjectMemberController
+);
+
+// Project milestones
+router.get(
+  "/:organizationId/projects/:projectId/milestones",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  listMilestonesController
+);
+
+router.post(
+  "/:organizationId/projects/:projectId/milestones",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  createMilestoneController
+);
+
+router.patch(
+  "/:organizationId/projects/:projectId/milestones/:milestoneId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  updateMilestoneController
+);
+
+router.delete(
+  "/:organizationId/projects/:projectId/milestones/:milestoneId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  deleteMilestoneController
 );
 
 export default router;
