@@ -43,6 +43,24 @@ enum OrganizationStatus {
   SUSPENDED
 }
 
+enum ProjectStatus {
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProjectMemberRole {
+  LEAD
+  CONTRIBUTOR
+  VIEWER
+}
+
+enum MilestoneStatus {
+  OPEN
+  COMPLETED
+}
+
 model User {
   id           String       @id @default(uuid()) @db.Uuid
   name         String
@@ -55,6 +73,7 @@ model User {
   sentInvitations Invitation[]             @relation("InvitationInviter")
   refreshTokens   RefreshToken[]
   createdTeams    Team[]                   @relation("TeamCreator")
+  createdProjects Project[]                @relation("ProjectCreator")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -68,10 +87,13 @@ model Organization {
   name   String
   status OrganizationStatus @default(ACTIVE)
 
-  memberships OrganizationMembership[]
-  invitations Invitation[]
-  teams       Team[]
-  teamMembers TeamMember[]
+  memberships    OrganizationMembership[]
+  invitations    Invitation[]
+  teams          Team[]
+  teamMembers    TeamMember[]
+  projects       Project[]
+  projectMembers ProjectMember[]
+  milestones     Milestone[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -91,7 +113,8 @@ model OrganizationMembership {
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  teamMemberships TeamMember[]
+  teamMemberships    TeamMember[]
+  projectMemberships ProjectMember[]
 
   joinedAt DateTime @default(now())
 
@@ -148,6 +171,7 @@ model Team {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdBy    User         @relation("TeamCreator", fields: [createdById], references: [id], onDelete: Restrict)
   members      TeamMember[]
+  projects     Project[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -172,6 +196,67 @@ model TeamMember {
   @@unique([teamId, membershipId])
   @@index([organizationId, teamId])
   @@map("team_members")
+}
+
+model Project {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  teamId         String?       @db.Uuid
+  name           String
+  description    String?
+  status         ProjectStatus @default(ACTIVE)
+  createdById    String        @db.Uuid
+  archivedAt     DateTime?
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team?           @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdBy    User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members      ProjectMember[]
+  milestones   Milestone[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId, status])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  projectId      String            @db.Uuid
+  membershipId   String            @db.Uuid
+  projectRole    ProjectMemberRole @default(CONTRIBUTOR)
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  membership   OrganizationMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  addedAt DateTime @default(now())
+
+  @@unique([projectId, membershipId])
+  @@index([organizationId, projectId])
+  @@map("project_members")
+}
+
+model Milestone {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  projectId      String          @db.Uuid
+  title          String
+  description    String?
+  dueDate        DateTime?
+  status         MilestoneStatus @default(OPEN)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, projectId])
+  @@map("milestones")
 }
 
 
