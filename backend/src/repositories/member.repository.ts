@@ -8,37 +8,46 @@ import type {
 export type TxClient = Prisma.TransactionClient;
 
 export const findOrganizationSummary = async (organizationId: string) => {
-  const [organization, totalMembers, activeTeams, pendingInvitations] =
-    await Promise.all([
-      prisma.organization.findUnique({
-        where: { id: organizationId },
-        select: {
-          id: true,
-          name: true,
-          status: true,
-          createdAt: true,
-        },
-      }),
-      prisma.organizationMembership.count({
-        where: { organizationId, status: "ACTIVE" },
-      }),
-      prisma.team.count({
-        where: { organizationId },
-      }),
-      prisma.invitation.count({
-        where: {
-          organizationId,
-          status: "PENDING",
-          expiresAt: { gt: new Date() },
-        },
-      }),
-    ]);
+  const [
+    organization,
+    totalMembers,
+    activeTeams,
+    pendingInvitations,
+    totalProjects,
+  ] = await Promise.all([
+    prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+    prisma.organizationMembership.count({
+      where: { organizationId, status: "ACTIVE" },
+    }),
+    prisma.team.count({
+      where: { organizationId },
+    }),
+    prisma.invitation.count({
+      where: {
+        organizationId,
+        status: "PENDING",
+        expiresAt: { gt: new Date() },
+      },
+    }),
+    prisma.project.count({
+      where: { organizationId },
+    }),
+  ]);
 
   return {
     organization,
     totalMembers,
     activeTeams,
     pendingInvitations,
+    totalProjects,
   };
 };
 

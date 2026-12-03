@@ -30,6 +30,9 @@ vi.mock("../lib/prisma.js", () => ({
     invitation: {
       count: vi.fn(),
     },
+    project: {
+      count: vi.fn().mockResolvedValue(0),
+    },
     team: {
       findMany: vi.fn(),
       findFirst: vi.fn(),

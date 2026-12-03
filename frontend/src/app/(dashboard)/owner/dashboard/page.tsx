@@ -7,6 +7,7 @@ import {
   Users,
   Mail,
   Layers,
+  FolderKanban,
   ArrowRight,
   UserPlus,
 } from "lucide-react";
@@ -59,6 +60,12 @@ function OwnerDashboardContent() {
       color: "bg-purple-50 text-purple-600",
     },
     {
+      title: "Total Projects",
+      value: overview ? overview.totalProjects : "—",
+      icon: FolderKanban,
+      color: "bg-indigo-50 text-indigo-600",
+    },
+    {
       title: "Pending Invitations",
       value: overview ? overview.pendingInvitations : "—",
       icon: Mail,
@@ -76,7 +83,7 @@ function OwnerDashboardContent() {
     {
       title: "Manage Members",
       description:
-        "View organization members, update roles, suspend access, or remove inactive accounts.",
+        "View organization members, update roles, suspend access, or remove accounts.",
       href: "/owner/members",
       icon: Users,
       color: "bg-blue-50 text-blue-600",
@@ -84,15 +91,23 @@ function OwnerDashboardContent() {
     {
       title: "Manage Teams",
       description:
-        "Create functional teams and assign active organization members to collaborate together.",
+        "Create functional teams and assign active organization members together.",
       href: "/owner/teams",
       icon: Layers,
       color: "bg-purple-50 text-purple-600",
     },
     {
+      title: "Projects & Milestones",
+      description:
+        "Create projects, assign project leads/contributors, and track milestones.",
+      href: "/owner/projects",
+      icon: FolderKanban,
+      color: "bg-indigo-50 text-indigo-600",
+    },
+    {
       title: "Invitations",
       description:
-        "Invite project managers, members, or auditors and track or revoke pending invites.",
+        "Invite project managers, members, or auditors and manage pending invites.",
       href: "/owner/invitations",
       icon: UserPlus,
       color: "bg-orange-50 text-orange-600",
@@ -104,12 +119,12 @@ function OwnerDashboardContent() {
       <section>
         <h2 className="text-2xl font-bold text-slate-900">Welcome, Owner!</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Overview of your organization&apos;s workspace, members, teams, and
+          Overview of your organization&apos;s workspace, teams, projects, and
           invitations.
         </p>
       </section>
 
-      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {statistics.map((item) => {
           const Icon = item.icon;
 
@@ -133,7 +148,7 @@ function OwnerDashboardContent() {
         })}
       </section>
 
-      <section className="grid gap-5 md:grid-cols-3">
+      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {quickActions.map((action) => {
           const Icon = action.icon;
 
@@ -160,7 +175,7 @@ function OwnerDashboardContent() {
               </div>
 
               <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600">
-                Open {action.title}
+                Open
                 <ArrowRight size={15} />
               </div>
             </Link>

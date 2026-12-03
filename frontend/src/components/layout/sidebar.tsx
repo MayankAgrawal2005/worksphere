@@ -7,9 +7,7 @@ import {
   Building2,
   Users,
   FolderKanban,
-  CheckSquare,
   ShieldCheck,
-  History,
   Bell,
 } from "lucide-react";
 
@@ -63,6 +61,11 @@ const getNavigationByRole = (role?: string) => {
           {
             label: "Teams",
             href: "/owner/teams",
+            icon: Building2,
+          },
+          {
+            label: "Projects",
+            href: "/owner/projects",
             icon: FolderKanban,
           },
           {
@@ -87,13 +90,13 @@ const getNavigationByRole = (role?: string) => {
           },
           {
             label: "Projects",
-            href: "/manager/dashboard#projects",
+            href: "/manager/projects",
             icon: FolderKanban,
           },
           {
-            label: "Tasks",
-            href: "/manager/dashboard#tasks",
-            icon: CheckSquare,
+            label: "Teams",
+            href: "/manager/teams",
+            icon: Users,
           },
         ],
       },
@@ -111,14 +114,9 @@ const getNavigationByRole = (role?: string) => {
             icon: LayoutDashboard,
           },
           {
-            label: "Audit Records",
-            href: "/auditor/dashboard#audit",
+            label: "Projects (Read-Only)",
+            href: "/auditor/projects",
             icon: ShieldCheck,
-          },
-          {
-            label: "Activity History",
-            href: "/auditor/dashboard#activity",
-            icon: History,
           },
         ],
       },
@@ -135,14 +133,9 @@ const getNavigationByRole = (role?: string) => {
           icon: LayoutDashboard,
         },
         {
-          label: "My Tasks",
-          href: "/member/dashboard#tasks",
-          icon: CheckSquare,
-        },
-        {
-          label: "Notifications",
-          href: "/member/dashboard#notifications",
-          icon: Bell,
+          label: "My Projects",
+          href: "/member/projects",
+          icon: FolderKanban,
         },
       ],
     },
@@ -175,7 +168,11 @@ export default function Sidebar({ role }: SidebarProps) {
             <div className="space-y-1">
               {section.items.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href;
+                const active =
+                  pathname === item.href ||
+                  (!item.href.endsWith("/dashboard") &&
+                    !item.href.includes("#") &&
+                    pathname.startsWith(`${item.href}/`));
 
                 return (
                   <Link
