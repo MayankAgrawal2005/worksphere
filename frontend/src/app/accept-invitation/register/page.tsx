@@ -1,12 +1,25 @@
 
+
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { User, Mail, Lock, ShieldCheck, ArrowRight, Eye, EyeOff, } from "lucide-react";
+import {
+    User,
+    Mail,
+    Lock,
+    ShieldCheck,
+    ArrowRight,
+    Eye,
+    EyeOff,
+} from "lucide-react";
+
 import { getCurrentUser } from "@/features/auth/auth.service";
-import { verifyInvitation, registerFromInvitation, } from "@/features/invitations/invitation.service";
+import {
+    verifyInvitation,
+    registerFromInvitation,
+} from "@/features/invitations/invitation.service";
 
 interface InvitationDetails {
     email: string;
@@ -16,13 +29,13 @@ interface InvitationDetails {
     expiresAt: string;
 }
 
-export default function InvitationRegistrationPage() {
+function InvitationRegistrationContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const token = searchParams.get("token");
 
     const [invitation, setInvitation] =
-        useState < InvitationDetails | null > (null);
+        useState<InvitationDetails | null>(null);
 
     const [name, setName] = useState("");
     const [password, setPassword] = useState("");
@@ -35,11 +48,6 @@ export default function InvitationRegistrationPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
-
-    // Verify invitation and fetch invited email
-    useState(() => {
-        // This block is intentionally empty.
-    });
 
     // Load invitation details
     useEffect(() => {
@@ -68,7 +76,9 @@ export default function InvitationRegistrationPage() {
     }, [token]);
 
     // Register new user and accept invitation
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (
+        event: FormEvent<HTMLFormElement>
+    ) => {
         event.preventDefault();
         setError("");
 
@@ -95,40 +105,48 @@ export default function InvitationRegistrationPage() {
         try {
             setIsSubmitting(true);
 
-await registerFromInvitation({
-    token,
-    name,
-    password,
-});
+            await registerFromInvitation({
+                token,
+                name,
+                password,
+            });
 
-// Check whether invitation details are available.
-if (!invitation) {
-    throw new Error("Invitation details are not available.");
-}
+            // Check whether invitation details are available.
+            if (!invitation) {
+                throw new Error(
+                    "Invitation details are not available."
+                );
+            }
 
-// Fetch the newly authenticated user using the JWT cookie.
-const currentUserResult = await getCurrentUser();
+            // Fetch the newly authenticated user using the JWT cookie.
+            const currentUserResult = await getCurrentUser();
 
-const { memberships } = currentUserResult.data;
+            const { memberships } = currentUserResult.data;
 
-// Find the membership for the invited organization.
-const acceptedMembership = memberships.find(
-    (membership: { organizationId: string; role: string }) =>
-        membership.organizationId === invitation.organizationId
-);
+            // Find the membership for the invited organization.
+            const acceptedMembership = memberships.find(
+                (membership: {
+                    organizationId: string;
+                    role: string;
+                }) =>
+                    membership.organizationId ===
+                    invitation.organizationId
+            );
 
-if (!acceptedMembership) {
-    throw new Error("Your organization membership could not be found.");
-}
+            if (!acceptedMembership) {
+                throw new Error(
+                    "Your organization membership could not be found."
+                );
+            }
 
-// Redirect according to the accepted invitation role.
-if (acceptedMembership.role === "PROJECT_MANAGER") {
-    router.replace("/manager/dashboard");
-} else if (acceptedMembership.role === "MEMBER") {
-    router.replace("/member/dashboard");
-} else if (acceptedMembership.role === "AUDITOR") {
-    router.replace("/auditor/dashboard");
-}
+            // Redirect according to the accepted invitation role.
+            if (acceptedMembership.role === "PROJECT_MANAGER") {
+                router.replace("/manager/dashboard");
+            } else if (acceptedMembership.role === "MEMBER") {
+                router.replace("/member/dashboard");
+            } else if (acceptedMembership.role === "AUDITOR") {
+                router.replace("/auditor/dashboard");
+            }
         } catch (err) {
             setError(
                 err instanceof Error
@@ -154,13 +172,18 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
         return (
             <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
                 <div className="w-full max-w-md rounded-xl border bg-white p-7 text-center shadow-sm">
-                    <ShieldCheck size={36} className="mx-auto text-red-500" />
+                    <ShieldCheck
+                        size={36}
+                        className="mx-auto text-red-500"
+                    />
 
                     <h1 className="mt-4 text-xl font-bold text-slate-900">
                         Invitation Unavailable
                     </h1>
 
-                    <p className="mt-2 text-sm text-red-600">{error}</p>
+                    <p className="mt-2 text-sm text-red-600">
+                        {error}
+                    </p>
 
                     <Link
                         href="/login"
@@ -213,6 +236,7 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
                         <div className="mb-5 rounded-lg bg-blue-50 p-3">
                             <div className="flex items-center gap-2 text-sm text-blue-800">
                                 <Mail size={16} />
+
                                 <span className="font-medium break-all">
                                     {invitation.email}
                                 </span>
@@ -227,7 +251,10 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form
+                        onSubmit={handleSubmit}
+                        className="space-y-4"
+                    >
 
                         {/* Full Name */}
                         <div>
@@ -248,7 +275,9 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
                                     id="name"
                                     type="text"
                                     value={name}
-                                    onChange={(event) => setName(event.target.value)}
+                                    onChange={(event) =>
+                                        setName(event.target.value)
+                                    }
                                     placeholder="Enter your full name"
                                     className="w-full rounded-lg border text-slate-900 border-slate-300 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
                                     required
@@ -304,7 +333,9 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
                                     id="password"
                                     type={showPassword ? "text" : "password"}
                                     value={password}
-                                    onChange={(event) => setPassword(event.target.value)}
+                                    onChange={(event) =>
+                                        setPassword(event.target.value)
+                                    }
                                     placeholder="Create a password"
                                     className="w-full text-slate-400 rounded-lg border border-slate-300 py-2.5 pl-10 pr-11 text-sm outline-none focus:border-blue-500"
                                     required
@@ -312,7 +343,9 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
 
                                 <button
                                     type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
+                                    onClick={() =>
+                                        setShowPassword(!showPassword)
+                                    }
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
                                 >
                                     {showPassword ? (
@@ -345,20 +378,26 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
 
                                 <input
                                     id="confirmPassword"
-                                    type={showConfirmPassword ? "text" : "password"}
+                                    type={
+                                        showConfirmPassword
+                                            ? "text"
+                                            : "password"
+                                    }
                                     value={confirmPassword}
                                     onChange={(event) =>
                                         setConfirmPassword(event.target.value)
                                     }
                                     placeholder="Confirm your password"
-                                    className="w-full  text-slate-400 rounded-lg border border-slate-300 py-2.5 pl-10 pr-11 text-sm outline-none focus:border-blue-500"
+                                    className="w-full text-slate-400 rounded-lg border border-slate-300 py-2.5 pl-10 pr-11 text-sm outline-none focus:border-blue-500"
                                     required
                                 />
 
                                 <button
                                     type="button"
                                     onClick={() =>
-                                        setShowConfirmPassword(!showConfirmPassword)
+                                        setShowConfirmPassword(
+                                            !showConfirmPassword
+                                        )
                                     }
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
                                 >
@@ -395,7 +434,9 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
                     <p className="mt-5 text-center text-sm text-slate-500">
                         Already have an account?{" "}
                         <Link
-                            href={`/login?invitationToken=${encodeURIComponent(token ?? "")}`}
+                            href={`/login?invitationToken=${encodeURIComponent(
+                                token ?? ""
+                            )}`}
                             className="font-semibold text-blue-600 hover:text-blue-700"
                         >
                             Sign In
@@ -408,5 +449,21 @@ if (acceptedMembership.role === "PROJECT_MANAGER") {
                 </p>
             </div>
         </div>
+    );
+}
+
+export default function InvitationRegistrationPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex min-h-screen items-center justify-center bg-slate-50">
+                    <p className="text-sm text-slate-500">
+                        Loading registration page...
+                    </p>
+                </div>
+            }
+        >
+            <InvitationRegistrationContent />
+        </Suspense>
     );
 }
