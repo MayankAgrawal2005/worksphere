@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 import { getCurrentUser } from "@/features/auth/auth.service";
+import { useAutoClearMessage } from "@/lib/use-auto-clear-message";
 import {
   createInvitation,
   getOrganizationInvitations,
@@ -43,6 +44,11 @@ export default function InviteMemberForm() {
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const clearError = useCallback(() => setError(""), []);
+  const clearMessage = useCallback(() => setMessage(""), []);
+  useAutoClearMessage(error, clearError, 2000);
+  useAutoClearMessage(message, clearMessage, 2000);
 
   const loadInvitations = useCallback(async (orgId: string) => {
     if (!orgId) return;

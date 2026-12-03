@@ -54,6 +54,7 @@ model User {
   memberships     OrganizationMembership[]
   sentInvitations Invitation[]             @relation("InvitationInviter")
   refreshTokens   RefreshToken[]
+  createdTeams    Team[]                   @relation("TeamCreator")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -69,6 +70,8 @@ model Organization {
 
   memberships OrganizationMembership[]
   invitations Invitation[]
+  teams       Team[]
+  teamMembers TeamMember[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -87,6 +90,8 @@ model OrganizationMembership {
 
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  teamMemberships TeamMember[]
 
   joinedAt DateTime @default(now())
 
@@ -131,6 +136,42 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+model Team {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @db.Uuid
+  name           String
+  description    String?
+  createdById    String  @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("TeamCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members      TeamMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("teams")
+}
+
+model TeamMember {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  teamId         String @db.Uuid
+  membershipId   String @db.Uuid
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  membership   OrganizationMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  joinedAt DateTime @default(now())
+
+  @@unique([teamId, membershipId])
+  @@index([organizationId, teamId])
+  @@map("team_members")
 }
 
 
