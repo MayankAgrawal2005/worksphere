@@ -1,9 +1,13 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getCurrentUser } from "@/features/auth/auth.service";
+import {
+  getCurrentUser,
+  type MembershipSummary,
+  type UserSummary,
+} from "@/features/auth/auth.service";
+import { SessionProvider } from "@/features/auth/session-context";
 
 interface DashboardGuardProps {
   children: React.ReactNode;
@@ -17,27 +21,40 @@ export default function DashboardGuard({
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [user, setUser] = useState<UserSummary | null>(null);
+  const [memberships, setMemberships] = useState<MembershipSummary[]>([]);
+  const [activeOrganizationId, setActiveOrganizationId] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     const verifyUser = async () => {
       try {
         const result = await getCurrentUser();
+        const {
+          user: currentUser,
+          memberships: userMemberships,
+        }: {
+          user: UserSummary;
+          memberships: MembershipSummary[];
+        } = result.data;
 
-        const { user, memberships } = result.data;
+        setUser(currentUser);
+        setMemberships(userMemberships);
 
-        // Check platform admin role
-        if (user.platformRole === requiredRole) {
+        if (currentUser.platformRole === requiredRole) {
           setIsAuthorized(true);
           return;
         }
 
-        // Check organization membership role
-        const hasRequiredRole = memberships.some(
-          (membership: { role: string }) =>
-            membership.role === requiredRole
+        const matchingMembership = userMemberships.find(
+          (membership) =>
+            membership.role === requiredRole &&
+            membership.organizationStatus !== "SUSPENDED"
         );
 
-        if (hasRequiredRole) {
+        if (matchingMembership) {
+          setActiveOrganizationId(matchingMembership.organizationId);
           setIsAuthorized(true);
         } else {
           router.replace("/unauthorized");
@@ -56,9 +73,7 @@ export default function DashboardGuard({
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-slate-500">
-          Verifying your session...
-        </p>
+        <p className="text-sm text-slate-500">Verifying your session...</p>
       </div>
     );
   }
@@ -67,5 +82,16 @@ export default function DashboardGuard({
     return null;
   }
 
-  return <>{children}</>;
+  return (
+    <SessionProvider
+      value={{
+        user,
+        memberships,
+        activeOrganizationId,
+        setActiveOrganizationId,
+      }}
+    >
+      {children}
+    </SessionProvider>
+  );
 }

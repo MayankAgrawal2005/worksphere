@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 import Sidebar from "./sidebar";
 import Navbar from "./navbar";
@@ -16,17 +15,13 @@ export default function DashboardShell({
 }: DashboardShellProps) {
   return (
     <div className="min-h-screen bg-slate-50">
-
-      <Sidebar />
+      <Sidebar role={role} />
 
       <div className="lg:pl-64">
         <Navbar title={title} role={role} />
 
-        <main className="min-h-[calc(100vh-64px)] p-6">
-          {children}
-        </main>
+        <main className="min-h-[calc(100vh-64px)] p-6">{children}</main>
       </div>
-
     </div>
   );
 }

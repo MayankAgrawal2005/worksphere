@@ -52,6 +52,7 @@ it("returns 400 when email format is invalid", async () => {
 it("returns 200 and sets authentication cookie on successful login", async () => {
   vi.mocked(loginUser).mockResolvedValue({
     accessToken: "mock-access-token",
+    refreshToken: "mock-refresh-token",
     user: {
       id: "user-123",
       name: "Test User",
