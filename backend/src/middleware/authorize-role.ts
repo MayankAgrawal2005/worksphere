@@ -73,10 +73,13 @@ export const authorizeOrganizationRole = (
         });
       }
 
+      const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
       // Validate organization ID
       if (
         typeof organizationId !== "string" ||
-        !organizationId.trim()
+        !UUID_REGEX.test(organizationId.trim())
       ) {
         return res.status(400).json({
           success: false,
@@ -84,7 +87,7 @@ export const authorizeOrganizationRole = (
         });
       }
 
-      // Verify user's role in the requested organization
+      // Verify user's role in the requested active organization
       const membership =
         await prisma.organizationMembership.findFirst({
           where: {
@@ -95,6 +98,9 @@ export const authorizeOrganizationRole = (
             },
             status: "ACTIVE",
             user: {
+              status: "ACTIVE",
+            },
+            organization: {
               status: "ACTIVE",
             },
           },
