@@ -33,6 +33,25 @@ import {
   updateMilestoneController,
   updateProjectController,
 } from "../controllers/project.controller.js";
+import {
+  assignTaskController,
+  createSubtaskController,
+  createTaskCommentController,
+  createTaskController,
+  deleteSubtaskController,
+  deleteTaskAttachmentController,
+  deleteTaskCommentController,
+  deleteTaskController,
+  downloadTaskAttachmentController,
+  getTaskByIdController,
+  listMyTasksController,
+  listProjectActivityController,
+  listProjectTasksController,
+  listTaskActivityController,
+  updateSubtaskController,
+  updateTaskController,
+  uploadTaskAttachmentController,
+} from "../controllers/task.controller.js";
 
 const router = Router();
 
@@ -217,6 +236,141 @@ router.delete(
   "/:organizationId/projects/:projectId/milestones/:milestoneId",
   authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
   deleteMilestoneController
+);
+
+// Tasks inside a project
+router.get(
+  "/:organizationId/projects/:projectId/tasks",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  listProjectTasksController
+);
+
+router.post(
+  "/:organizationId/projects/:projectId/tasks",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  createTaskController
+);
+
+// Project activity timeline
+router.get(
+  "/:organizationId/projects/:projectId/activity",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  listProjectActivityController
+);
+
+// Member's own assigned tasks across organization
+router.get(
+  "/:organizationId/tasks/my",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  listMyTasksController
+);
+
+// Single task operations (tenant + project + role checked in service)
+router.get(
+  "/:organizationId/tasks/:taskId",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  getTaskByIdController
+);
+
+router.patch(
+  "/:organizationId/tasks/:taskId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  updateTaskController
+);
+
+router.patch(
+  "/:organizationId/tasks/:taskId/assign",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  assignTaskController
+);
+
+router.delete(
+  "/:organizationId/tasks/:taskId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  deleteTaskController
+);
+
+// Subtasks
+router.post(
+  "/:organizationId/tasks/:taskId/subtasks",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  createSubtaskController
+);
+
+router.patch(
+  "/:organizationId/tasks/:taskId/subtasks/:subtaskId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  updateSubtaskController
+);
+
+router.delete(
+  "/:organizationId/tasks/:taskId/subtasks/:subtaskId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER"]),
+  deleteSubtaskController
+);
+
+// Task comments
+router.post(
+  "/:organizationId/tasks/:taskId/comments",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  createTaskCommentController
+);
+
+router.delete(
+  "/:organizationId/tasks/:taskId/comments/:commentId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  deleteTaskCommentController
+);
+
+// Task attachments
+router.post(
+  "/:organizationId/tasks/:taskId/attachments",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  uploadTaskAttachmentController
+);
+
+router.get(
+  "/:organizationId/tasks/:taskId/attachments/:attachmentId/download",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  downloadTaskAttachmentController
+);
+
+router.delete(
+  "/:organizationId/tasks/:taskId/attachments/:attachmentId",
+  authorizeOrganizationRole(["ORG_OWNER", "PROJECT_MANAGER", "MEMBER"]),
+  deleteTaskAttachmentController
+);
+
+// Task activity timeline
+router.get(
+  "/:organizationId/tasks/:taskId/activity",
+  authorizeOrganizationRole([
+    "ORG_OWNER",
+    "PROJECT_MANAGER",
+    "MEMBER",
+    "AUDITOR",
+  ]),
+  listTaskActivityController
 );
 
 export default router;

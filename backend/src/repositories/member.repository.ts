@@ -14,6 +14,7 @@ export const findOrganizationSummary = async (organizationId: string) => {
     activeTeams,
     pendingInvitations,
     totalProjects,
+    totalTasks,
   ] = await Promise.all([
     prisma.organization.findUnique({
       where: { id: organizationId },
@@ -40,6 +41,9 @@ export const findOrganizationSummary = async (organizationId: string) => {
     prisma.project.count({
       where: { organizationId },
     }),
+    prisma.task.count({
+      where: { organizationId },
+    }),
   ]);
 
   return {
@@ -48,6 +52,7 @@ export const findOrganizationSummary = async (organizationId: string) => {
     activeTeams,
     pendingInvitations,
     totalProjects,
+    totalTasks,
   };
 };
 
