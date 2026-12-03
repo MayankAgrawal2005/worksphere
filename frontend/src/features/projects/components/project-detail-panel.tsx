@@ -31,17 +31,20 @@ import {
   type ProjectMemberRoleType,
   type ProjectStatusType,
 } from "../project.service";
+import ProjectTasksPanel from "@/features/tasks/components/project-tasks-panel";
 
 interface ProjectDetailPanelProps {
   projectId: string;
   backHref: string;
   canManage?: boolean;
+  isReadOnly?: boolean;
 }
 
 export default function ProjectDetailPanel({
   projectId,
   backHref,
   canManage = false,
+  isReadOnly = false,
 }: ProjectDetailPanelProps) {
   const { activeOrganizationId } = useSession();
 
@@ -522,6 +525,14 @@ export default function ProjectDetailPanel({
           </div>
         </section>
       </div>
+
+      <ProjectTasksPanel
+        projectId={project.id}
+        projectMembers={project.members}
+        milestones={project.milestones}
+        canManage={canManage}
+        isReadOnly={isReadOnly}
+      />
     </div>
   );
 }

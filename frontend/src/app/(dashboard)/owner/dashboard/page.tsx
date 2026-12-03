@@ -8,6 +8,7 @@ import {
   Mail,
   Layers,
   FolderKanban,
+  ListTodo,
   ArrowRight,
   UserPlus,
 } from "lucide-react";
@@ -64,6 +65,12 @@ function OwnerDashboardContent() {
       value: overview ? overview.totalProjects : "—",
       icon: FolderKanban,
       color: "bg-indigo-50 text-indigo-600",
+    },
+    {
+      title: "Total Tasks",
+      value: overview ? overview.totalTasks : "—",
+      icon: ListTodo,
+      color: "bg-cyan-50 text-cyan-600",
     },
     {
       title: "Pending Invitations",
@@ -124,7 +131,7 @@ function OwnerDashboardContent() {
         </p>
       </section>
 
-      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {statistics.map((item) => {
           const Icon = item.icon;
 

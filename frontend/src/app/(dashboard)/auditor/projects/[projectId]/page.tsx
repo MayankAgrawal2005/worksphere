@@ -19,6 +19,7 @@ export default function AuditorProjectDetailPage({
           projectId={projectId}
           backHref="/auditor/projects"
           canManage={false}
+          isReadOnly={true}
         />
       </DashboardShell>
     </DashboardGuard>

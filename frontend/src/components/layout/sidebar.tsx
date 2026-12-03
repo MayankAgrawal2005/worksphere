@@ -9,6 +9,7 @@ import {
   FolderKanban,
   ShieldCheck,
   Bell,
+  CheckSquare,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -136,6 +137,11 @@ const getNavigationByRole = (role?: string) => {
           label: "My Projects",
           href: "/member/projects",
           icon: FolderKanban,
+        },
+        {
+          label: "My Tasks",
+          href: "/member/tasks",
+          icon: CheckSquare,
         },
       ],
     },
