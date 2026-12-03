@@ -2,45 +2,165 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Building2, Users, FolderKanban, CheckSquare, Settings, ShieldCheck, BriefcaseBusiness,} from "lucide-react";
+import {
+  LayoutDashboard,
+  Building2,
+  Users,
+  FolderKanban,
+  CheckSquare,
+  ShieldCheck,
+  History,
+  Bell,
+} from "lucide-react";
 
-const navigation = [
-  {
-    title: "OVERVIEW",
-    items: [
-      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    ],
-  },
-  {
-    title: "WORKSPACE",
-    items: [
-      { label: "Organizations", href: "#organizations", icon: Building2 },
-      { label: "Projects", href: "#projects", icon: FolderKanban },
-      { label: "Tasks", href: "#tasks", icon: CheckSquare },
-      { label: "Team Members", href: "#members", icon: Users },
-    ],
-  },
-];
+interface SidebarProps {
+  role?: string;
+}
 
-export default function Sidebar() {
+const getNavigationByRole = (role?: string) => {
+  const normalized = (role ?? "").toLowerCase();
+
+  if (normalized.includes("admin")) {
+    return [
+      {
+        title: "PLATFORM",
+        items: [
+          {
+            label: "Admin Overview",
+            href: "/admin/dashboard",
+            icon: LayoutDashboard,
+          },
+          {
+            label: "Organizations",
+            href: "/admin/dashboard#organizations",
+            icon: Building2,
+          },
+        ],
+      },
+    ];
+  }
+
+  if (normalized.includes("owner")) {
+    return [
+      {
+        title: "OVERVIEW",
+        items: [
+          {
+            label: "Owner Dashboard",
+            href: "/owner/dashboard",
+            icon: LayoutDashboard,
+          },
+        ],
+      },
+      {
+        title: "ORGANIZATION",
+        items: [
+          {
+            label: "Invite Members",
+            href: "/owner/dashboard#invitations",
+            icon: Users,
+          },
+          {
+            label: "Projects",
+            href: "/owner/dashboard#projects",
+            icon: FolderKanban,
+          },
+        ],
+      },
+    ];
+  }
+
+  if (normalized.includes("manager")) {
+    return [
+      {
+        title: "DELIVERY",
+        items: [
+          {
+            label: "Manager Dashboard",
+            href: "/manager/dashboard",
+            icon: LayoutDashboard,
+          },
+          {
+            label: "Projects",
+            href: "/manager/dashboard#projects",
+            icon: FolderKanban,
+          },
+          {
+            label: "Tasks",
+            href: "/manager/dashboard#tasks",
+            icon: CheckSquare,
+          },
+        ],
+      },
+    ];
+  }
+
+  if (normalized.includes("auditor")) {
+    return [
+      {
+        title: "COMPLIANCE",
+        items: [
+          {
+            label: "Auditor Dashboard",
+            href: "/auditor/dashboard",
+            icon: LayoutDashboard,
+          },
+          {
+            label: "Audit Records",
+            href: "/auditor/dashboard#audit",
+            icon: ShieldCheck,
+          },
+          {
+            label: "Activity History",
+            href: "/auditor/dashboard#activity",
+            icon: History,
+          },
+        ],
+      },
+    ];
+  }
+
+  return [
+    {
+      title: "WORKSPACE",
+      items: [
+        {
+          label: "Member Dashboard",
+          href: "/member/dashboard",
+          icon: LayoutDashboard,
+        },
+        {
+          label: "My Tasks",
+          href: "/member/dashboard#tasks",
+          icon: CheckSquare,
+        },
+        {
+          label: "Notifications",
+          href: "/member/dashboard#notifications",
+          icon: Bell,
+        },
+      ],
+    },
+  ];
+};
+
+export default function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname();
+  const navigation = getNavigationByRole(role);
 
   return (
     <aside className="fixed left-0 top-0 hidden h-screen w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-
-      {/* Logo */}
-      <Link href="/" className="flex h-16 items-center gap-3 border-b px-6">
+      <Link
+        href="/"
+        className="flex h-16 items-center gap-3 border-b border-slate-200 px-6"
+      >
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 font-bold text-white">
           W
         </div>
-        <span className="text-xl font-bold text-slate-900">
-          WorkSphere
-        </span>
+        <span className="text-xl font-bold text-slate-900">WorkSphere</span>
       </Link>
 
-      {/* Navigation */}
       <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-6">
-
         {navigation.map((section) => (
           <div key={section.title}>
             <p className="mb-3 px-3 text-xs font-semibold tracking-wider text-slate-400">
@@ -70,20 +190,11 @@ export default function Sidebar() {
             </div>
           </div>
         ))}
-
       </nav>
 
-      {/* Bottom Settings */}
-      <div className="border-t p-4">
-        <Link
-          href="#settings"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
-        >
-          <Settings size={19} />
-          Settings
-        </Link>
+      <div className="border-t border-slate-200 px-5 py-3 text-xs text-slate-400">
+        {role || "WorkSphere Workspace"}
       </div>
-
     </aside>
   );
 }
