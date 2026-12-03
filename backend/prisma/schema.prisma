@@ -61,6 +61,20 @@ enum MilestoneStatus {
   COMPLETED
 }
 
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
 model User {
   id           String       @id @default(uuid()) @db.Uuid
   name         String
@@ -72,8 +86,11 @@ model User {
   memberships     OrganizationMembership[]
   sentInvitations Invitation[]             @relation("InvitationInviter")
   refreshTokens   RefreshToken[]
-  createdTeams    Team[]                   @relation("TeamCreator")
-  createdProjects Project[]                @relation("ProjectCreator")
+  createdTeams        Team[]                   @relation("TeamCreator")
+  createdProjects     Project[]                @relation("ProjectCreator")
+  createdTasks        Task[]                   @relation("TaskCreator")
+  uploadedAttachments TaskAttachment[]         @relation("AttachmentUploader")
+  activityLogs        ActivityLog[]            @relation("ActivityActor")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -91,9 +108,14 @@ model Organization {
   invitations    Invitation[]
   teams          Team[]
   teamMembers    TeamMember[]
-  projects       Project[]
-  projectMembers ProjectMember[]
-  milestones     Milestone[]
+  projects        Project[]
+  projectMembers  ProjectMember[]
+  milestones      Milestone[]
+  tasks           Task[]
+  subtasks        Subtask[]
+  taskComments    TaskComment[]
+  taskAttachments TaskAttachment[]
+  activityLogs    ActivityLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -115,6 +137,8 @@ model OrganizationMembership {
 
   teamMemberships    TeamMember[]
   projectMemberships ProjectMember[]
+  assignedTasks      Task[]          @relation("TaskAssignee")
+  taskComments       TaskComment[]   @relation("TaskCommentAuthor")
 
   joinedAt DateTime @default(now())
 
@@ -213,6 +237,8 @@ model Project {
   createdBy    User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
   members      ProjectMember[]
   milestones   Milestone[]
+  tasks        Task[]
+  activityLogs ActivityLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -251,12 +277,123 @@ model Milestone {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks        Task[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([organizationId, projectId])
   @@map("milestones")
+}
+
+model Task {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @db.Uuid
+  projectId            String       @db.Uuid
+  milestoneId          String?      @db.Uuid
+  title                String
+  description          String?
+  status               TaskStatus   @default(TODO)
+  priority             TaskPriority @default(MEDIUM)
+  assigneeMembershipId String?      @db.Uuid
+  createdById          String       @db.Uuid
+  dueDate              DateTime?
+  version              Int          @default(1)
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestone    Milestone?              @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  assignee     OrganizationMembership? @relation("TaskAssignee", fields: [assigneeMembershipId], references: [id], onDelete: SetNull)
+  createdBy    User                    @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  subtasks     Subtask[]
+  comments     TaskComment[]
+  attachments  TaskAttachment[]
+  activityLogs ActivityLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, projectId, status])
+  @@index([organizationId, assigneeMembershipId])
+  @@map("tasks")
+}
+
+model Subtask {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @db.Uuid
+  taskId         String  @db.Uuid
+  title          String
+  isCompleted    Boolean @default(false)
+  position       Int     @default(0)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, taskId])
+  @@map("subtasks")
+}
+
+model TaskComment {
+  id                 String @id @default(uuid()) @db.Uuid
+  organizationId     String @db.Uuid
+  taskId             String @db.Uuid
+  authorMembershipId String @db.Uuid
+  body               String
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task                   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author       OrganizationMembership @relation("TaskCommentAuthor", fields: [authorMembershipId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, taskId])
+  @@map("task_comments")
+}
+
+model TaskAttachment {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  taskId         String @db.Uuid
+  uploadedById   String @db.Uuid
+  fileName       String
+  mimeType       String
+  sizeBytes      Int
+  storagePath    String
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  uploadedBy   User         @relation("AttachmentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([organizationId, taskId])
+  @@map("task_attachments")
+}
+
+model ActivityLog {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @db.Uuid
+  projectId      String? @db.Uuid
+  taskId         String? @db.Uuid
+  actorUserId    String  @db.Uuid
+  action         String
+  metadata       Json?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task         Task?        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor        User         @relation("ActivityActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([organizationId, projectId, createdAt])
+  @@index([organizationId, taskId, createdAt])
+  @@map("activity_logs")
 }
 
 

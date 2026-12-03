@@ -50,6 +50,9 @@ next-env.d.ts
 # Generated Prisma Client
 **/src/generated/prisma/
 
+# Uploaded attachments
+**/uploads/
+
 
 # Generated AI tool skill configurations
 **/.agents/
