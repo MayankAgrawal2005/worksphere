@@ -4,6 +4,18 @@ if (!API_URL) {
   throw new Error("NEXT_PUBLIC_API_URL is not configured");
 }
 
+export class ApiError extends Error {
+  public readonly status: number;
+  public readonly errors?: unknown;
+
+  constructor(message: string, status: number, errors?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
 type ApiOptions = RequestInit & {
   skipRefresh?: boolean;
 };
@@ -72,7 +84,11 @@ const apiRequest = async (
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || "Something went wrong");
+    throw new ApiError(
+      data.message || "Something went wrong",
+      response.status,
+      data.errors
+    );
   }
 
   return data;

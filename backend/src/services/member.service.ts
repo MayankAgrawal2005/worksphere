@@ -25,7 +25,7 @@ export const getOrganizationOverview = async (organizationId: string) => {
     activeTeams: summary.activeTeams,
     pendingInvitations: summary.pendingInvitations,
     totalProjects: summary.totalProjects,
-    totalTasks: 0,
+    totalTasks: summary.totalTasks,
   };
 };
 
