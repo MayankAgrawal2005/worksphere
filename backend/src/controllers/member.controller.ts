@@ -117,10 +117,12 @@ export const updateMemberRoleController = async (
   try {
     const { organizationId, membershipId } = req.params;
 
+    const actorUserId = req.user?.userId;
     if (
       typeof organizationId !== "string" ||
       typeof membershipId !== "string" ||
-      !UUID_REGEX.test(membershipId)
+      !UUID_REGEX.test(membershipId) ||
+      !actorUserId
     ) {
       throw new AppError(400, "Valid member ID is required");
     }
@@ -129,7 +131,8 @@ export const updateMemberRoleController = async (
     const updated = await updateOrganizationMemberRole(
       organizationId,
       membershipId,
-      role
+      role,
+      actorUserId
     );
 
     return res.status(200).json({
@@ -150,10 +153,12 @@ export const updateMemberStatusController = async (
   try {
     const { organizationId, membershipId } = req.params;
 
+    const actorUserId = req.user?.userId;
     if (
       typeof organizationId !== "string" ||
       typeof membershipId !== "string" ||
-      !UUID_REGEX.test(membershipId)
+      !UUID_REGEX.test(membershipId) ||
+      !actorUserId
     ) {
       throw new AppError(400, "Valid member ID is required");
     }
@@ -162,7 +167,8 @@ export const updateMemberStatusController = async (
     const updated = await updateOrganizationMemberStatus(
       organizationId,
       membershipId,
-      status
+      status,
+      actorUserId
     );
 
     return res.status(200).json({
@@ -183,10 +189,12 @@ export const removeMemberController = async (
   try {
     const { organizationId, membershipId } = req.params;
 
+    const actorUserId = req.user?.userId;
     if (
       typeof organizationId !== "string" ||
       typeof membershipId !== "string" ||
-      !UUID_REGEX.test(membershipId)
+      !UUID_REGEX.test(membershipId) ||
+      !actorUserId
     ) {
       throw new AppError(400, "Valid member ID is required");
     }
@@ -194,7 +202,8 @@ export const removeMemberController = async (
     const removed = await updateOrganizationMemberStatus(
       organizationId,
       membershipId,
-      "REMOVED"
+      "REMOVED",
+      actorUserId
     );
 
     return res.status(200).json({

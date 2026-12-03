@@ -110,6 +110,33 @@ describe("Step 2a: Organization Members, Overview & Teams APIs", () => {
     });
 
     it("returns 400 when trying to demote the last active ORG_OWNER", async () => {
+      const otherOwnerId = "00000000-0000-4000-8000-000000000091";
+      vi.mocked(prisma.organizationMembership.findFirst).mockResolvedValue({
+        id: "owner-mem-1",
+      } as never);
+      mockTx.organizationMembership.findFirst.mockResolvedValue({
+        id: membershipId,
+        userId: otherOwnerId,
+        organizationId: orgId,
+        role: "ORG_OWNER",
+        status: "ACTIVE",
+        joinedAt: new Date(),
+        user: { id: otherOwnerId, name: "Owner", email: "owner2@acme.com" },
+      });
+      mockTx.organizationMembership.count.mockResolvedValue(1);
+
+      const response = await request(app)
+        .patch(`/api/v1/organizations/${orgId}/members/${membershipId}/role`)
+        .set("Cookie", `accessToken=${signToken(userId, "owner@acme.com")}`)
+        .send({ role: "MEMBER" });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "Organization must have at least one active owner"
+      );
+    });
+
+    it("returns 400 when owner tries to suspend or remove themselves", async () => {
       vi.mocked(prisma.organizationMembership.findFirst).mockResolvedValue({
         id: "owner-mem-1",
       } as never);
@@ -122,16 +149,14 @@ describe("Step 2a: Organization Members, Overview & Teams APIs", () => {
         joinedAt: new Date(),
         user: { id: userId, name: "Owner", email: "owner@acme.com" },
       });
-      mockTx.organizationMembership.count.mockResolvedValue(1);
 
       const response = await request(app)
-        .patch(`/api/v1/organizations/${orgId}/members/${membershipId}/role`)
-        .set("Cookie", `accessToken=${signToken(userId, "owner@acme.com")}`)
-        .send({ role: "MEMBER" });
+        .delete(`/api/v1/organizations/${orgId}/members/${membershipId}`)
+        .set("Cookie", `accessToken=${signToken(userId, "owner@acme.com")}`);
 
       expect(response.status).toBe(400);
       expect(response.body.message).toBe(
-        "Organization must have at least one active owner"
+        "You cannot suspend or remove your own account"
       );
     });
 

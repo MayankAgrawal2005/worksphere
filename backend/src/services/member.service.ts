@@ -66,13 +66,18 @@ export const listOrganizationMembers = async (params: {
 export const updateOrganizationMemberRole = async (
   organizationId: string,
   membershipId: string,
-  role: OrganizationRole
+  role: OrganizationRole,
+  actorUserId: string
 ) => {
   return await prisma.$transaction(async (tx) => {
     const existing = await findMembershipInOrg(organizationId, membershipId, tx);
 
     if (!existing) {
       throw new AppError(404, "Organization member not found");
+    }
+
+    if (existing.userId === actorUserId) {
+      throw new AppError(400, "You cannot change your own organization role");
     }
 
     if (existing.status === "REMOVED") {
@@ -128,13 +133,21 @@ export const updateOrganizationMemberRole = async (
 export const updateOrganizationMemberStatus = async (
   organizationId: string,
   membershipId: string,
-  status: MembershipStatus
+  status: MembershipStatus,
+  actorUserId: string
 ) => {
   return await prisma.$transaction(async (tx) => {
     const existing = await findMembershipInOrg(organizationId, membershipId, tx);
 
     if (!existing) {
       throw new AppError(404, "Organization member not found");
+    }
+
+    if (existing.userId === actorUserId) {
+      throw new AppError(
+        400,
+        "You cannot suspend or remove your own account"
+      );
     }
 
     if (existing.status === "REMOVED" && status !== "REMOVED") {
